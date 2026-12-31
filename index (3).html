@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rishav & Rima’s Park</title>
+<meta name="claude:search" content="A romantic 3D New Year park at night where Rishav and Rima stroll together under fireworks, string lights and floating hearts. Move with arrow keys, WASD or an on-screen pad and read love wishes at glowing hearts.">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#3b2340;--paper:#fff0f5;--rose:#c2355f}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#1b1140;font-family:Kalam,cursive;color:var(--ink)}
+canvas{display:block;touch-action:none}
+h1{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:14px;right:14px;text-align:center;color:#ffd9e6;font-size:clamp(20px,5.5vw,34px);pointer-events:none}
+button,.btn{font:inherit;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:6px 14px;cursor:pointer}
+#pad{position:fixed;left:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(3,52px);gap:4px}
+#pad button{height:48px;padding:0;user-select:none;touch-action:none}
+#wish{position:fixed;left:16px;right:16px;margin:auto;max-width:420px;bottom:calc(180px + env(safe-area-inset-bottom,0px));background:var(--paper);border-radius:16px;padding:12px 16px;text-align:center;font-size:20px}
+#wish[hidden]{display:none}
+</style></head><body>
+<h1>Happy New Year, my love Rima ♥</h1>
+<div id="pad"><span></span><button data-k="arrowup" aria-label="Forward">▲</button><span></span><button data-k="arrowleft" aria-label="Turn left">◀</button><button data-k="arrowdown" aria-label="Back">▼</button><button data-k="arrowright" aria-label="Turn right">▶</button></div>
+<p id="wish" role="status" hidden></p>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const T=THREE,scene=new T.Scene();
+scene.background=new T.Color('#1b1140');scene.fog=new T.Fog('#1b1140',30,70);
+const cam=new T.PerspectiveCamera(55,1,.1,200),R=new T.WebGLRenderer({antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(R.domElement);
+function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+onresize=size;size();
+scene.add(new T.HemisphereLight('#b9a8ff','#3a2a4a',.75));
+const sun=new T.DirectionalLight('#ffb3c8',.55);sun.position.set(8,12,4);scene.add(sun);
+function mesh(g,c,x,y,z,p=scene){const m=new T.Mesh(g,new T.MeshLambertMaterial({color:c}));m.position.set(x,y,z);p.add(m);return m}
+const box=(w,h,d)=>new T.BoxGeometry(w,h,d),ball=r=>new T.SphereGeometry(r,14,10),cyl=(a,b,h)=>new T.CylinderGeometry(a,b,h,14);
+mesh(new T.CircleGeometry(40,48),'#2f5448',0,0,0).rotation.x=-Math.PI/2;
+mesh(new T.RingGeometry(9,12,64),'#b9859a',0,.02,0).rotation.x=-Math.PI/2;
+mesh(cyl(4,4,.1),'#35508f',0,.05,0);
+for(let i=0;i<60;i++){const a=i*2.4,r=18+(i*7%17),x=Math.cos(a)*r,z=Math.sin(a)*r;
+mesh(cyl(.2,.3,2),'#7a4e36',x,1,z);mesh(ball(1.2+i%3*.3),['#e86f9a','#f5a3bd','#8e5aa8'][i%3],x,2.8,z)}
+for(let i=0;i<90;i++){const a=i*1.7,r=i%2?5+i%3:13+i%4;mesh(ball(.14),['#fff','#ff6f91','#ffd35c'][i%3],Math.cos(a)*r,.15,Math.sin(a)*r)}
+for(let i=0;i<8;i++){const a=i*Math.PI/4+.39,x=Math.cos(a)*8.4,z=Math.sin(a)*8.4;mesh(cyl(.07,.1,2.4),'#3b2340',x,1.2,z);mesh(ball(.25),'#ffe9a8',x,2.5,z).material.emissive.set('#ffc24d')}
+function person(shirt,female,name){const g=new T.Group();
+const legs=[-.18,.18].map(x=>mesh(box(.22,.7,.22),female?'#d9a37c':'#2f3b5c',x,.35,0,g));
+mesh(female?cyl(.22,.55,1):box(.7,.85,.4),shirt,0,1.15,0,g);
+mesh(ball(.36),'#d9a37c',0,1.95,0,g);
+mesh(ball(.38),'#24140f',0,2.07,-.07,g);
+if(female)mesh(box(.6,.7,.2),'#24140f',0,1.75,-.28,g);
+[-.13,.13].forEach(x=>mesh(ball(.04),'#111',x,1.98,.34,g));
+[-.47,.47].forEach(x=>mesh(box(.15,.75,.15),shirt,x,1.15,0,g));
+const c=document.createElement('canvas');c.width=256;c.height=64;const q=c.getContext('2d');q.font='bold 44px Kalam,cursive';q.textAlign='center';q.lineWidth=8;q.strokeStyle='#fff6ee';q.strokeText(name,128,46);q.fillStyle='#3b2340';q.fillText(name,128,46);
+const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c)}));s.scale.set(1.8,.45,1);s.position.y=2.8;g.add(s);
+g.userData.legs=legs;scene.add(g);return g}
+const me=person('#2f7f8f',false,'Rishav'),rima=person('#c2355f',true,'Rima');
+me.position.set(0,0,10.5);rima.position.set(-1.2,0,10.5);
+let heading=Math.PI/2;
+const hs=new T.Shape();hs.moveTo(0,-.6);hs.bezierCurveTo(-1.2,.2,-.6,1,0,.4);hs.bezierCurveTo(.6,1,1.2,.2,0,-.6);
+const hg=new T.ShapeGeometry(hs),hm=c=>new T.MeshBasicMaterial({color:c,side:T.DoubleSide});
+function heart(x,y,z,k,c){const m=new T.Mesh(hg,hm(c));m.position.set(x,y,z);m.scale.setScalar(k);scene.add(m);return m}
+const wishes=['Every year with you is my favourite year.','Thank you for being my home, Rima.','In 2027, I want more walks with you.','Your smile is my best celebration.','My wish: your happiness, every single day.','I choose you, this year and every year.'];
+const spots=wishes.map((w,i)=>{const a=Math.PI/2-(i+.6)*Math.PI/3;return{w,m:heart(Math.cos(a)*12.6,2,Math.sin(a)*12.6,1,'#ff4f87')}});
+const floats=Array.from({length:40},(_,i)=>heart(Math.cos(i*2.4)*(5+i%12),i%8,Math.sin(i*2.4)*(5+i%12),.22,i%2?'#ff8fb3':'#ffd35c'));
+for(let i=0;i<96;i++){const a=i/96*Math.PI*2;mesh(ball(.09),'#000',Math.cos(a)*12.2,3.2-Math.abs(Math.sin(a*8))*.6,Math.sin(a)*12.2).material.emissive.set(['#ffd35c','#ff6f91','#8fd3ff'][i%3])}
+mesh(ball(2.5),'#000',-25,22,-35).material=new T.MeshBasicMaterial({color:'#fff4d6',fog:false});
+const sp=[];for(let i=0;i<300;i++){const a=i*2.4,r=40+i%20;sp.push(Math.cos(a)*r,8+i*13%30,Math.sin(a)*r)}
+const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(sp,3));scene.add(new T.Points(sg,new T.PointsMaterial({color:'#fff',size:.25,fog:false})));
+[[-1.6],[1.6]].forEach(([d])=>mesh(box(.25,3.6,.25),'#fff0f5',4+0,1.8,10.5+d));
+const ac=document.createElement('canvas');ac.width=512;ac.height=128;const q=ac.getContext('2d');q.fillStyle='#c2355f';q.fillRect(0,0,512,128);q.fillStyle='#fff0f5';q.font='bold 58px Kalam,cursive';q.textAlign='center';q.fillText('♥ 2027 ♥',256,86);
+const sign=new T.Mesh(new T.PlaneGeometry(3.5,.9),new T.MeshBasicMaterial({map:new T.CanvasTexture(ac),side:T.DoubleSide}));sign.position.set(4,3.8,10.5);sign.rotation.y=-Math.PI/2;scene.add(sign);
+const $=id=>document.getElementById(id),keys={};
+const map={w:'arrowup',a:'arrowleft',s:'arrowdown',d:'arrowright'};
+onkeydown=e=>{const k=e.key.toLowerCase();keys[map[k]||k]=1;};
+onkeyup=e=>{const k=e.key.toLowerCase();keys[map[k]||k]=0};
+onblur=()=>{for(const k in keys)keys[k]=0};
+document.querySelectorAll('#pad button').forEach(b=>{b.onpointerdown=()=>keys[b.dataset.k]=1;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>keys[b.dataset.k]=0});
+function thing(deg,w){const a=deg*Math.PI/180,g=new T.Group();g.position.set(Math.cos(a)*14.6,0,Math.sin(a)*14.6);g.lookAt(0,0,0);scene.add(g);return{g,w,m:g}}
+const things=[thing(90,'Our swing: sit close, and I will push you gently all year.'),thing(30,'A teddy to hug you whenever I am not beside you.'),thing(-30,'A picnic for two. You bring your smile, I will bring the chai.'),thing(-90,'A rose garden, and you are still the prettiest thing here.'),thing(-150,'Your New Year gift: all my love, with no expiry date.'),thing(150,'The wishing well. I wished for a lifetime with you.')];
+const [swing,teddy,picnic,roses,gift,well]=things.map(o=>o.g),B='#b5794a';
+[-1.3,1.3].forEach(x=>mesh(box(.18,3.2,.18),'#fff0f5',x,1.6,0,swing));mesh(box(2.8,.18,.18),'#fff0f5',0,3.2,0,swing);
+const seat=new T.Group();seat.position.y=3.1;swing.add(seat);[-.6,.6].forEach(x=>mesh(box(.05,2.3,.05),'#ffd35c',x,-1.15,0,seat));mesh(box(1.5,.12,.5),'#c2355f',0,-2.3,0,seat);
+mesh(ball(.7),B,0,.7,0,teddy);mesh(ball(.5),B,0,1.7,0,teddy);[-.38,.38].forEach(x=>{mesh(ball(.2),B,x,2.1,0,teddy);mesh(ball(.28),B,x*1.7,.25,.4,teddy);mesh(ball(.06),'#111',x*.45,1.8,.47,teddy)});mesh(ball(.18),'#e8cfa8',0,1.6,.45,teddy);mesh(box(.6,.18,.2),'#c2355f',0,1.22,.45,teddy);
+mesh(box(2.6,.06,2),'#e8657f',0,.06,0,picnic);mesh(box(.7,.45,.5),B,-.6,.3,0,picnic);mesh(cyl(.35,.35,.3),'#fff0f5',.5,.25,.2,picnic);mesh(ball(.18),'#ff6f91',.5,.5,.2,picnic);[0,.4].forEach(x=>mesh(cyl(.12,.09,.3),'#ffd35c',x,.25,-.5,picnic));
+for(let i=0;i<24;i++){const a=i/24*Math.PI*2,x=1.3*Math.sin(a)**3,z=-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))/12;mesh(cyl(.03,.03,.5),'#3f7a45',x,.25,z,roses);mesh(ball(.16),'#e0214f',x,.55,z,roses)}
+mesh(box(1.4,1.1,1.4),'#c2355f',0,.55,0,gift);mesh(box(1.45,1.15,.25),'#ffd35c',0,.57,0,gift);mesh(box(.25,1.15,1.45),'#ffd35c',0,.57,0,gift);[-.25,.25].forEach(x=>mesh(ball(.25),'#ffd35c',x,1.3,0,gift));
+mesh(cyl(1,1,.9),'#9a8bb0',0,.45,0,well);mesh(cyl(.8,.8,.05),'#35508f',0,.92,0,well);[-.9,.9].forEach(x=>mesh(box(.14,2,.14),B,x,1.4,0,well));mesh(new T.ConeGeometry(1.4,.8,4),'#c2355f',0,2.8,0,well);
+const clock=new T.Clock();let t=0;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const works=[0,1,2,3].map(n=>{const g=new T.BufferGeometry(),d=[];for(let i=0;i<70;i++){const v=new T.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize();d.push(v.x*4,v.y*4,v.z*4)}g.setAttribute('position',new T.Float32BufferAttribute(d,3));
+const p=new T.Points(g,new T.PointsMaterial({color:['#ffffff','#ffd35c','#c2355f','#7b4bd1'][n],size:.35,transparent:true,fog:false}));scene.add(p);return{p,age:n/4,n}});
+(function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);
+const turn=(keys.arrowleft?1:0)-(keys.arrowright?1:0),go=(keys.arrowup?1:0)-(keys.arrowdown?1:0);
+heading+=turn*2.2*dt;const f=new T.Vector3(Math.sin(heading),0,Math.cos(heading));
+const nx=me.position.clone().addScaledVector(f,go*4.5*dt),d=Math.hypot(nx.x,nx.z);
+if(d>4.6&&d<17)me.position.copy(nx);
+me.rotation.y=heading;
+const side=me.position.clone().add(new T.Vector3(f.z*.85,0,-f.x*.85));
+const gap=rima.position.distanceTo(side);rima.position.lerp(side,1-Math.exp(-4*dt));rima.rotation.y=heading;
+t+=dt*9;[[me,go],[rima,gap>.1]].forEach(([p,w])=>p.userData.legs.forEach((l,i)=>l.rotation.x=w?Math.sin(t+i*Math.PI)*.5:0));
+cam.position.lerp(me.position.clone().addScaledVector(f,-7).add(new T.Vector3(0,4.2,0)),1-Math.exp(-4*dt));
+cam.lookAt(me.position.x+f.x*2,1.6,me.position.z+f.z*2);
+const now=clock.elapsedTime;
+seat.rotation.x=Math.sin(now*1.6)*.35;
+const near=spots.concat(things).find(o=>Math.hypot(o.m.position.x-me.position.x,o.m.position.z-me.position.z)<2.8);$('wish').hidden=!near;if(near&&$('wish').textContent!==near.w)$('wish').textContent=near.w;
+spots.forEach(o=>{o.m.rotation.y+=dt;o.m.position.y=2+Math.sin(now*2)*.2});
+floats.forEach(h=>{h.position.y=(h.position.y+dt*.6)%8;h.rotation.y+=dt});
+works.forEach(w=>{w.age+=dt*.45;if(w.age>=1||!w.p.userData.on){if(w.age>=1)w.age=0;w.p.userData.on=1;const a=heading+(Math.random()-.5)*1.2;w.p.position.set(me.position.x+Math.sin(a)*22,6+Math.random()*4,me.position.z+Math.cos(a)*22)}
+w.p.visible=!calm;w.p.scale.setScalar(.1+w.age);w.p.material.opacity=1-w.age});
+R.render(scene,cam)})();
+</script></body></html>

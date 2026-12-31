@@ -72,7 +72,7 @@ onkeyup=e=>{const k=e.key.toLowerCase();keys[map[k]||k]=0};
 onblur=()=>{for(const k in keys)keys[k]=0};
 document.querySelectorAll('#pad button').forEach(b=>{b.onpointerdown=()=>keys[b.dataset.k]=1;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>keys[b.dataset.k]=0});
 function thing(deg,w){const a=deg*Math.PI/180,g=new T.Group();g.position.set(Math.cos(a)*14.6,0,Math.sin(a)*14.6);g.lookAt(0,0,0);scene.add(g);return{g,w,m:g}}
-const things=[thing(90,'Our swing: sit close, and I will push you gently all year.'),thing(30,'A teddy to hug you whenever I am not beside you.'),thing(-30,'A picnic for two. You bring your smile, I will bring the chai.'),thing(-90,'A rose garden, and you are still the prettiest thing here.'),thing(-150,'Your New Year gift: all my love, with no expiry date.'),thing(150,'The wishing well. I wished for a lifetime with you.')];
+const things=[thing(90,'Our swing: sit close, and I will push you gently all year.'),thing(30,'A teddy to hug you whenever I am not beside you.'),thing(-30,'A picnic for two. You bring your smile, I will bring the coffee.'),thing(-90,'A rose garden, and you are still the prettiest thing here.'),thing(-150,'Your New Year gift: all my love, with no expiry date.'),thing(150,'The wishing well. I wished for a lifetime with you.')];
 const [swing,teddy,picnic,roses,gift,well]=things.map(o=>o.g),B='#b5794a';
 [-1.3,1.3].forEach(x=>mesh(box(.18,3.2,.18),'#fff0f5',x,1.6,0,swing));mesh(box(2.8,.18,.18),'#fff0f5',0,3.2,0,swing);
 const seat=new T.Group();seat.position.y=3.1;swing.add(seat);[-.6,.6].forEach(x=>mesh(box(.05,2.3,.05),'#ffd35c',x,-1.15,0,seat));mesh(box(1.5,.12,.5),'#c2355f',0,-2.3,0,seat);

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rishav & Rima’s Park</title>
+<meta name="claude:search" content="A walkable 3D park where two characters, Rishav and Rima, stroll together past a photo gallery of memories. You move with arrow keys, WASD or an on-screen pad, and add photos to the frames.">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#3b2340;--paper:#fff6ee;--rose:#c2355f}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#f6b7a6;font-family:Kalam,cursive;color:var(--ink)}
+canvas{display:block;touch-action:none}
+h1{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:14px;font-size:clamp(20px,5vw,32px)}
+button,.btn{font:inherit;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:6px 14px;cursor:pointer}
+#add{position:fixed;right:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+#pad{position:fixed;left:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(3,52px);gap:4px}
+#pad button{height:48px;padding:0;user-select:none;touch-action:none}
+#see{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(180px + env(safe-area-inset-bottom,0px));background:var(--rose);color:#fff;white-space:nowrap}
+#view{position:fixed;inset:0;background:#3b2340e6;display:grid;place-content:center;justify-items:center;gap:12px;padding:20px}
+#view[hidden],#see[hidden]{display:none}
+#view img{max-width:90vw;max-height:65vh;border:10px solid var(--paper)}
+#cap{color:var(--paper);font-size:22px;text-align:center}
+#ny{position:fixed;top:calc(62px + env(safe-area-inset-top,0px));left:14px;right:14px;color:var(--rose);font-size:clamp(22px,6vw,36px);font-weight:700;text-shadow:0 0 8px #fff6ee,0 0 4px #fff6ee;pointer-events:none}
+</style></head><body>
+<h1>Rishav & Rima’s park</h1>
+<p id="ny">Happy New Year 2027, Rima ♥</p>
+<div id="pad"><span></span><button data-k="arrowup" aria-label="Forward">▲</button><span></span><button data-k="arrowleft" aria-label="Turn left">◀</button><button data-k="arrowdown" aria-label="Back">▼</button><button data-k="arrowright" aria-label="Turn right">▶</button></div>
+<button id="see" hidden>See this memory</button>
+<label class="btn" id="add" tabindex="0">Add photos<input type="file" id="file" accept="image/*" multiple hidden></label>
+<div id="view" hidden><img id="big" alt="Memory"><p id="cap"></p><button id="close">Keep walking</button></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const T=THREE,scene=new T.Scene();
+scene.background=new T.Color('#f6b7a6');scene.fog=new T.Fog('#f6b7a6',30,70);
+const cam=new T.PerspectiveCamera(55,1,.1,200),R=new T.WebGLRenderer({antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(R.domElement);
+function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+onresize=size;size();
+scene.add(new T.HemisphereLight('#fff1e0','#4d6b45',.85));
+const sun=new T.DirectionalLight('#ffc48a',.6);sun.position.set(8,12,4);scene.add(sun);
+function mesh(g,c,x,y,z,p=scene){const m=new T.Mesh(g,new T.MeshLambertMaterial({color:c}));m.position.set(x,y,z);p.add(m);return m}
+const box=(w,h,d)=>new T.BoxGeometry(w,h,d),ball=r=>new T.SphereGeometry(r,14,10),cyl=(a,b,h)=>new T.CylinderGeometry(a,b,h,14);
+mesh(new T.CircleGeometry(40,48),'#7fa860',0,0,0).rotation.x=-Math.PI/2;
+mesh(new T.RingGeometry(9,12,64),'#e8cfa8',0,.02,0).rotation.x=-Math.PI/2;
+mesh(cyl(4,4,.1),'#6fb6c9',0,.05,0);
+for(let i=0;i<60;i++){const a=i*2.4,r=18+(i*7%17),x=Math.cos(a)*r,z=Math.sin(a)*r;
+mesh(cyl(.2,.3,2),'#7a4e36',x,1,z);mesh(ball(1.2+i%3*.3),['#4f8a4b','#e58fa6','#6a9a45'][i%3],x,2.8,z)}
+for(let i=0;i<90;i++){const a=i*1.7,r=i%2?5+i%3:13+i%4;mesh(ball(.14),['#fff','#ff6f91','#ffd35c'][i%3],Math.cos(a)*r,.15,Math.sin(a)*r)}
+for(let i=0;i<8;i++){const a=i*Math.PI/4+.39,x=Math.cos(a)*8.4,z=Math.sin(a)*8.4;mesh(cyl(.07,.1,2.4),'#3b2340',x,1.2,z);mesh(ball(.25),'#ffe9a8',x,2.5,z).material.emissive.set('#ffc24d')}
+function person(shirt,female,name){const g=new T.Group();
+const legs=[-.18,.18].map(x=>mesh(box(.22,.7,.22),female?'#d9a37c':'#2f3b5c',x,.35,0,g));
+mesh(female?cyl(.22,.55,1):box(.7,.85,.4),shirt,0,1.15,0,g);
+mesh(ball(.36),'#d9a37c',0,1.95,0,g);
+mesh(ball(.38),'#24140f',0,2.07,-.07,g);
+if(female)mesh(box(.6,.7,.2),'#24140f',0,1.75,-.28,g);
+[-.13,.13].forEach(x=>mesh(ball(.04),'#111',x,1.98,.34,g));
+[-.47,.47].forEach(x=>mesh(box(.15,.75,.15),shirt,x,1.15,0,g));
+const c=document.createElement('canvas');c.width=256;c.height=64;const q=c.getContext('2d');q.font='bold 44px Kalam,cursive';q.textAlign='center';q.lineWidth=8;q.strokeStyle='#fff6ee';q.strokeText(name,128,46);q.fillStyle='#3b2340';q.fillText(name,128,46);
+const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c)}));s.scale.set(1.8,.45,1);s.position.y=2.8;g.add(s);
+g.userData.legs=legs;scene.add(g);return g}
+const me=person('#2f7f8f',false,'Rishav'),rima=person('#c2355f',true,'Rima');
+me.position.set(0,0,10.5);rima.position.set(-1.2,0,10.5);
+let heading=Math.PI/2;
+let mem=['Where we first met','Our first date','Our wedding day','A trip together','A day we laughed','Just us','Festival memories','Our next dream'].map(c=>({cap:c,src:null}));
+try{const s=JSON.parse(localStorage.getItem('rr-photos'));if(s)mem.forEach((m,i)=>m.src=s[i])}catch(e){}
+const frames=mem.map((m,i)=>{const a=Math.PI/2-(i+.5)*Math.PI/4,g=new T.Group();g.position.set(Math.cos(a)*13.2,0,Math.sin(a)*13.2);g.lookAt(0,0,0);
+mesh(box(.15,1.6,.15),'#7a4e36',0,.8,0,g);mesh(box(3,2.4,.15),'#fff6ee',0,2.4,0,g);
+const p=new T.Mesh(new T.PlaneGeometry(2.7,2.1),new T.MeshBasicMaterial());p.position.set(0,2.4,.09);g.add(p);scene.add(g);return{g,p}});
+function paint(i){const c=document.createElement('canvas');c.width=540;c.height=420;const q=c.getContext('2d'),m=mem[i];
+const done=()=>{const t=new T.CanvasTexture(c);frames[i].p.material.map=t;frames[i].p.material.needsUpdate=true};
+q.fillStyle='#f3d9d3';q.fillRect(0,0,540,420);q.textAlign='center';q.fillStyle='#3b2340';
+const empty=()=>{m.shown=null;q.font='100px serif';q.fillText('♥',270,190);q.font='40px Kalam,cursive';q.fillText(m.cap,270,290,500);done()};
+const src=m.src||'photo'+(i+1)+'.jpg',im=new Image();
+im.onload=()=>{m.shown=src;const k=Math.min(540/im.width,350/im.height);q.drawImage(im,(540-im.width*k)/2,(350-im.height*k)/2,im.width*k,im.height*k);q.font='34px Kalam,cursive';q.fillText(m.cap,270,395,520);done()};
+im.onerror=empty;im.src=src}
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>mem.forEach((_,i)=>paint(i)));
+const $=id=>document.getElementById(id),keys={};
+const map={w:'arrowup',a:'arrowleft',s:'arrowdown',d:'arrowright'};
+onkeydown=e=>{const k=e.key.toLowerCase();keys[map[k]||k]=1;if(k==='escape')$('view').hidden=true};
+onkeyup=e=>{const k=e.key.toLowerCase();keys[map[k]||k]=0};
+onblur=()=>{for(const k in keys)keys[k]=0};
+document.querySelectorAll('#pad button').forEach(b=>{b.onpointerdown=()=>keys[b.dataset.k]=1;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>keys[b.dataset.k]=0});
+let near=-1;
+$('see').onclick=()=>{const m=mem[near];if(!m.shown){$('file').click();return}$('big').src=m.shown;$('cap').textContent=m.cap;$('view').hidden=false};
+$('close').onclick=()=>$('view').hidden=true;
+$('add').onkeydown=e=>{if(e.key==='Enter')$('file').click()};
+$('file').onchange=async e=>{let first=near>=0?near:mem.findIndex(m=>!m.src);if(first<0)first=0;
+const files=[...e.target.files].slice(0,8);
+for(let n=0;n<files.length;n++){const i=(first+n)%8;try{const im=await createImageBitmap(files[n]),k=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);mem[i].src=c.toDataURL('image/jpeg',.75);paint(i)}catch(x){}}
+try{localStorage.setItem('rr-photos',JSON.stringify(mem.map(m=>m.src)))}catch(x){}
+e.target.value=''};
+const clock=new T.Clock();let t=0;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const works=[0,1,2,3].map(n=>{const g=new T.BufferGeometry(),d=[];for(let i=0;i<70;i++){const v=new T.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize();d.push(v.x*4,v.y*4,v.z*4)}g.setAttribute('position',new T.Float32BufferAttribute(d,3));
+const p=new T.Points(g,new T.PointsMaterial({color:['#ffffff','#ffd35c','#c2355f','#7b4bd1'][n],size:.35,transparent:true,fog:false}));scene.add(p);return{p,age:n/4,n}});
+(function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);
+const turn=(keys.arrowleft?1:0)-(keys.arrowright?1:0),go=(keys.arrowup?1:0)-(keys.arrowdown?1:0);
+heading+=turn*2.2*dt;const f=new T.Vector3(Math.sin(heading),0,Math.cos(heading));
+const nx=me.position.clone().addScaledVector(f,go*4.5*dt),d=Math.hypot(nx.x,nx.z);
+if(d>4.6&&d<17&&!frames.some(o=>o.g.position.distanceTo(nx)<1.2))me.position.copy(nx);
+me.rotation.y=heading;
+const side=me.position.clone().add(new T.Vector3(f.z*1.1,0,-f.x*1.1));
+const gap=rima.position.distanceTo(side);rima.position.lerp(side,1-Math.exp(-4*dt));rima.rotation.y=heading;
+t+=dt*9;[[me,go],[rima,gap>.1]].forEach(([p,w])=>p.userData.legs.forEach((l,i)=>l.rotation.x=w?Math.sin(t+i*Math.PI)*.5:0));
+cam.position.lerp(me.position.clone().addScaledVector(f,-7).add(new T.Vector3(0,4.2,0)),1-Math.exp(-4*dt));
+cam.lookAt(me.position.x+f.x*2,1.6,me.position.z+f.z*2);
+near=frames.findIndex(o=>o.g.position.distanceTo(me.position)<3.6);$('see').hidden=near<0;
+works.forEach(w=>{w.age+=dt*.45;if(w.age>=1||!w.p.userData.on){if(w.age>=1)w.age=0;w.p.userData.on=1;const a=heading+(Math.random()-.5)*1.2;w.p.position.set(me.position.x+Math.sin(a)*22,6+Math.random()*4,me.position.z+Math.cos(a)*22)}
+w.p.visible=!calm;w.p.scale.setScalar(.1+w.age);w.p.material.opacity=1-w.age});
+R.render(scene,cam)})();
+</script></body></html>
